@@ -38,6 +38,8 @@ Connects Autodesk Civil 3D to the Buildings and Habitats object Model (BHoM). Pu
 | `FeatureLine` | Feature lines | — |
 | `Alignment` | Alignments (spirals come back as straight lines) | — |
 | `Parcel` | Parcels | — |
+| `PipeNetwork` | Gravity pipe networks, with their pipes, structures and connections | Gravity pipe networks (the parts list must already be in the drawing) |
+| `NetworkPipe`, `NetworkStructure` | The pipes or structures of every network, as separate objects | Only as part of a `PipeNetwork` |
 
 ## Good to know
 
@@ -45,12 +47,17 @@ Connects Autodesk Civil 3D to the Buildings and Habitats object Model (BHoM). Pu
 - **Layers:** pulled objects remember their layer. When they are pushed back, they go onto the same layer if it exists in the drawing, otherwise onto the current layer. New layers are never created.
 - **Points and curves** come back wrapped, so they can carry their layer. Use the wrapper's `WrappedObject` to get the geometry itself. Push the wrapper to keep the layer; push plain geometry to use the current layer.
 - **Polyline width:** a curve that carries a `PolylineWidth` is pushed as a polyline of that constant width.
+- **Pipe network parts:** each pipe and structure needs a `PartFamily` and `PartSize` that are in the network's `PartsList`, spelt as they are in Civil 3D. A pipe without a matching `PartSize` uses the size with the same internal size as its `Profile`. Parts are never added to a parts list.
+- **Pipe catalogue:** Civil 3D only creates parts from the pipe network catalogue it is set to. If a push says that a family is not in the catalogue, choose the right one with **Set Pipe Network Catalog** in Civil 3D.
+- **Pipe levels:** the `Centreline` of a pipe runs through the middle of its bore. Use `StartInvert` and `EndInvert` to get its invert levels. The `Position` of a structure is at its rim (cover) level.
+- **Changed levels:** Civil 3D sets some levels itself, such as the level of a headwall or the minimum depth of a chamber. A warning lists every level that differs from what was pushed.
+- **Failed networks:** if any part of a network cannot be created, none of that network is added to the drawing.
 
 ## Not yet supported
 
 These are planned, each with an issue:
 
-- [Gravity and pressure pipe networks (#119)](https://github.com/BHoM/Civil3D_Toolkit/issues/119)
+- [Pressure pipe networks (#119)](https://github.com/BHoM/Civil3D_Toolkit/issues/119)
 - [TIN surfaces (#120)](https://github.com/BHoM/Civil3D_Toolkit/issues/120)
 - [Vertical profiles (#121)](https://github.com/BHoM/Civil3D_Toolkit/issues/121)
 - [Infrastructure section definitions (#122)](https://github.com/BHoM/Civil3D_Toolkit/issues/122)
