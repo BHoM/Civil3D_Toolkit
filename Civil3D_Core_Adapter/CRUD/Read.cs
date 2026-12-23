@@ -27,6 +27,7 @@ using BH.oM.Adapters.Civil3D.Fragments;
 using BH.oM.Base;
 using BH.Engine.Geometry;
 using BHG = BH.oM.Geometry;
+using BH.oM.Spatial.ShapeProfiles;
 
 using Autodesk.AutoCAD.ApplicationServices;
 using Autodesk.AutoCAD.DatabaseServices;
@@ -100,6 +101,9 @@ namespace BH.Civil3D.Adapter.Core
 
                     if (readers.Any(x => x.Produces.Contains(typeof(BHC.Parcel))))
                         result.AddRange(ReadEntities(ParcelIds(civdoc, tr), new List<Type> { typeof(ADC.Parcel) }, type, tr, toSI));
+
+                    if (readers.Any(x => x.Produces.Contains(typeof(BHC.PipeNetwork))))
+                        result.AddRange(ReadPipeNetworks(civdoc, type, tr, toSI));
                 }
 
                 tr.Commit();
@@ -196,6 +200,21 @@ namespace BH.Civil3D.Adapter.Core
             return ids;
         }
 
+        /***************************************************/
+
+        //A network already holds its pipes and structures, so they are only returned on their own when that type is asked for.
+        private List<IBHoMObject> ReadPipeNetworks(CivilDocument civdoc, Type type, Transaction tr, double toSI)
+        {
+            List<IBHoMObject> networks = ReadEntities(civdoc.GetPipeNetworkIds().Cast<ObjectId>(), new List<Type> { typeof(ADC.Network) }, typeof(BHC.PipeNetwork), tr, toSI);
+            if (type.IsAssignableFrom(typeof(BHC.PipeNetwork)))
+                return networks;
+
+            return networks.Cast<BHC.PipeNetwork>()
+                .SelectMany(x => x.Structures.Concat<IBHoMObject>(x.Pipes))
+                .Where(x => type.IsAssignableFrom(x.GetType()))
+                .ToList();
+        }
+
 
         /***************************************************/
         /**** Private Methods - Units                   ****/
@@ -264,6 +283,30 @@ namespace BH.Civil3D.Adapter.Core
 
         /***************************************************/
 
+        //Pipe ends refer to the objects in Structures, so they are scaled there, once.
+        private static void ToSI(BHC.PipeNetwork obj, double f)
+        {
+            obj.Structures.ForEach(x => ToSI(x, f));
+            obj.Pipes.ForEach(x => ToSI(x, f));
+        }
+
+        /***************************************************/
+
+        private static void ToSI(BHC.NetworkStructure obj, double f)
+        {
+            obj.Position = Scaled(obj.Position, f);
+            obj.SumpLevel *= f;
+            obj.Profile = ScaledProfile(obj.Profile, f);
+        }
+
+        /***************************************************/
+
+        private static void ToSI(BHC.NetworkPipe obj, double f)
+        {
+            obj.Centreline = Scaled(obj.Centreline, f);
+            obj.Profile = ScaledProfile(obj.Profile, f);
+        }
+
         /***************************************************/
 
         //Scales geometry uniformly about the origin. Null stays null, and a factor of 1 returns the input unchanged.
@@ -273,6 +316,25 @@ namespace BH.Civil3D.Adapter.Core
                 return geometry;
 
             return geometry.IScale(new BHG.Point(), new BHG.Vector { X = f, Y = f, Z = f }) as T;
+        }
+
+        /***************************************************/
+
+        //Profiles cannot be changed, so a scaled one is created. Only the profiles used by pipe networks are supported.
+        private static IProfile ScaledProfile(IProfile profile, double f)
+        {
+            if (f == 1.0)
+                return profile;
+
+            switch (profile)
+            {
+                case TubeProfile tube:
+                    return BH.Engine.Spatial.Create.TubeProfile(tube.Diameter * f, tube.Thickness * f);
+                case BoxProfile box:
+                    return BH.Engine.Spatial.Create.BoxProfile(box.Height * f, box.Width * f, box.Thickness * f, box.OuterRadius * f, box.InnerRadius * f);
+                default:
+                    return null;
+            }
         }
 
         /***************************************************/
@@ -311,6 +373,7 @@ namespace BH.Civil3D.Adapter.Core
             new ReaderEntry { Produces = new List<Type> { typeof(BHC.FeatureLine) }, ModelSpaceEntities = new List<Type> { typeof(ADC.FeatureLine) }, NeedsCivil = true },
             new ReaderEntry { Produces = new List<Type> { typeof(BHC.Alignment) }, ModelSpaceEntities = new List<Type>(), NeedsCivil = true },
             new ReaderEntry { Produces = new List<Type> { typeof(BHC.Parcel) }, ModelSpaceEntities = new List<Type>(), NeedsCivil = true },
+            new ReaderEntry { Produces = new List<Type> { typeof(BHC.PipeNetwork), typeof(BHC.NetworkPipe), typeof(BHC.NetworkStructure) }, ModelSpaceEntities = new List<Type>(), NeedsCivil = true },
         };
 
         /***************************************************/

@@ -44,11 +44,14 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Reference Include="Analytical_oM"><HintPath>$(ProgramData)\BHoM\Assemblies\Analytical_oM.dll</HintPath><Private>False</Private><SpecificVersion>False</SpecificVersion></Reference>
     <Reference Include="BHoM"><HintPath>$(ProgramData)\BHoM\Assemblies\BHoM.dll</HintPath><Private>False</Private><SpecificVersion>False</SpecificVersion></Reference>
     <Reference Include="BHoM_Engine"><HintPath>$(ProgramData)\BHoM\Assemblies\BHoM_Engine.dll</HintPath><Private>False</Private><SpecificVersion>False</SpecificVersion></Reference>
     <Reference Include="Dimensional_oM"><HintPath>$(ProgramData)\BHoM\Assemblies\Dimensional_oM.dll</HintPath><Private>False</Private><SpecificVersion>False</SpecificVersion></Reference>
     <Reference Include="Geometry_oM"><HintPath>$(ProgramData)\BHoM\Assemblies\Geometry_oM.dll</HintPath><Private>False</Private><SpecificVersion>False</SpecificVersion></Reference>
     <Reference Include="Geometry_Engine"><HintPath>$(ProgramData)\BHoM\Assemblies\Geometry_Engine.dll</HintPath><Private>False</Private><SpecificVersion>False</SpecificVersion></Reference>
+    <Reference Include="Spatial_Engine"><HintPath>$(ProgramData)\BHoM\Assemblies\Spatial_Engine.dll</HintPath><Private>False</Private><SpecificVersion>False</SpecificVersion></Reference>
+    <Reference Include="Spatial_oM"><HintPath>$(ProgramData)\BHoM\Assemblies\Spatial_oM.dll</HintPath><Private>False</Private><SpecificVersion>False</SpecificVersion></Reference>
     <Reference Include="Units_Engine"><HintPath>$(ProgramData)\BHoM\Assemblies\Units_Engine.dll</HintPath><Private>False</Private><SpecificVersion>False</SpecificVersion></Reference>
     <Reference Include="Units_oM"><HintPath>$(ProgramData)\BHoM\Assemblies\Units_oM.dll</HintPath><Private>False</Private><SpecificVersion>False</SpecificVersion></Reference>
   </ItemGroup>

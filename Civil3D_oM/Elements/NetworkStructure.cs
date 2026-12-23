@@ -48,7 +48,7 @@ namespace BH.oM.Adapters.Civil3D.Elements
         [Description("Plan rotation of the structure in radians, anticlockwise from the X axis. The width of a BoxProfile lies along this direction.")]
         public virtual double Orientation { get; set; } = 0.0;
 
-        [Description("Plan shape of the structure with its wall thickness: a TubeProfile if it is round or a BoxProfile if it is rectangular. Null if the structure has no size, such as a junction without a chamber.")]
+        [Description("Plan shape of the structure with its wall thickness: a TubeProfile if it is round or a BoxProfile if it is rectangular. Null if the structure has no walls, such as a headwall or a junction without a chamber.")]
         public virtual IProfile Profile { get; set; } = null;
 
         [Description("Purpose of the structure.")]
