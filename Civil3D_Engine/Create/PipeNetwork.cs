@@ -24,7 +24,6 @@ using BH.oM.Adapters.Civil3D.Elements;
 using BH.oM.Analytical.Elements;
 using BH.oM.Base.Attributes;
 
-using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
@@ -58,14 +57,13 @@ namespace BH.Engine.Adapters.Civil3D
             if (nodes.Any(x => !(x is NetworkStructure)))
                 BH.Engine.Base.Compute.RecordWarning("Some pipe ends are not of type NetworkStructure, so they were not added to the network's structures.");
 
-            Dictionary<Guid, NetworkStructure> structures = new Dictionary<Guid, NetworkStructure>();
-            foreach (NetworkStructure structure in nodes.OfType<NetworkStructure>())
-            {
-                if (!structures.ContainsKey(structure.BHoM_Guid))
-                    structures.Add(structure.BHoM_Guid, structure);
-            }
+            //Copies of a structure, such as those made by setting a property, keep its BHoM_Guid. The position tells them apart.
+            List<NetworkStructure> structures = nodes.OfType<NetworkStructure>()
+                .GroupBy(x => new { x.BHoM_Guid, x.Position?.X, x.Position?.Y, x.Position?.Z })
+                .Select(x => x.First())
+                .ToList();
 
-            return new PipeNetwork { Name = name, PartsList = partsList, Pipes = validPipes, Structures = structures.Values.ToList() };
+            return new PipeNetwork { Name = name, PartsList = partsList, Pipes = validPipes, Structures = structures };
         }
 
         /***************************************************/
